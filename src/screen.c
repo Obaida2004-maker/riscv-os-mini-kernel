@@ -138,74 +138,70 @@ void defilement(void)
 }
 
 void traite_car(char c){
-    if (c>127)
+    unsigned char uc = (unsigned char)c;
+    if (uc > 127) return;
+    if (uc<127 && uc>31)
     {
-        return;
-    }
-    
-    if (c>31 && c<127)
-    {
-        ecrit_car(curseur_lig,curseur_col,c);
+        ecrit_car(curseur_lig,curseur_col,(char)uc);
         
-        if (curseur_col % 128==0 && curseur_col!=0)
-        {
+        
+        if (curseur_col==127){
             curseur_col=0;
             curseur_lig++;
+            if (curseur_lig >= 96) {
+                defilement();
+                curseur_lig = 95;
+            }
+           
         }else{
             curseur_col++;
         }
         place_curseur(curseur_lig,curseur_col);
         return;
-    }else if (isspace(c))
-    {
-        switch (c)
+    }
+    switch (uc)
         {
-        case 8:
+        case 8 :
             if (curseur_col>0)
             {
                 curseur_col--;
-                place_curseur(curseur_lig,curseur_col);
+                place_curseur(curseur_lig, curseur_col);
             }
             
             break;
-        case 9:
-        uint32_t next_tab=(curseur_col+8) & ~7u;
-            if (curseur_col>=128)
-            {
-                curseur_col=0;
+        case 9 :
+          uint32_t next_tab = (curseur_col + 8) & ~7u;
+            if ((next_tab>=128)){
                 curseur_lig++;
+                curseur_col=0;
             }else{
                 curseur_col=next_tab;
             }
-            place_curseur(curseur_lig,curseur_col);
+            if (curseur_lig >= 96) {
+                defilement();
+                curseur_lig = 95;
+            }
+             place_curseur(curseur_lig, curseur_col);
             break;
-            
-        case 10:
+        case 10 :
             curseur_col=0;
             curseur_lig++;
-            place_curseur(curseur_lig,curseur_col);
+            if (curseur_lig >= 96) {
+                defilement();
+                curseur_lig = 95;
+            }
+            place_curseur(curseur_lig, curseur_col);
             break;
-
-        case 12:
+        case 12 :
             efface_ecran();
-            place_curseur(1,0);
+            place_curseur(1, 0);
             break;
-
-        case 13:
-            curseur_col=0;
-            place_curseur(curseur_lig,curseur_col);
+        case 13 :
+            curseur_col=0;  
+            place_curseur(curseur_lig, curseur_col);
             break;
-
-
-           
-
-        
-        
         default:
             break;
         }
     }
- 
-    
 
-}
