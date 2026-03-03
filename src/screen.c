@@ -118,9 +118,23 @@ void place_curseur(uint32_t lig, uint32_t col)
 } 
 
 
-void defilement(void){
 
+void defilement(void)
+{
+    uint32_t *base = (uint32_t *)BOCHS_DISPLAY_BASE_ADDRESS;
 
+   
+    memmove(
+        base + 8  * DISPLAY_WIDTH,                         
+        base + 16 * DISPLAY_WIDTH,                         
+        (DISPLAY_HEIGHT - 16) * DISPLAY_WIDTH * sizeof(uint32_t)
+    );
+
+    for (uint32_t y = DISPLAY_HEIGHT - 8; y < DISPLAY_HEIGHT; y++) {
+        for (uint32_t x = 0; x < DISPLAY_WIDTH; x++) {
+            base[y * DISPLAY_WIDTH + x] = 0x00000000;      
+        }
+    }
 }
 
 void traite_car(char c){
