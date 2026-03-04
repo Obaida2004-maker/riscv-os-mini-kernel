@@ -19,9 +19,22 @@ uint32_t fact(uint32_t n)
 void kernel_start()
 {
 
-    uint32_t x = fact(5);
+    
+    
+    
+
+
+    init_uart();
+    printf("> Test [printf UART] (1/1)\n");
+    init_ecran();
+    printf("Truc\nSalut\n1\t2\t3\nAB\bC\nBEEF\rRABBIT");
+    for (int i=0;i<90;i++) {printf("%d\n",i);}
+    printf("Hello\n");
+    printf("\f");
+
+    
     /* quand on saura gerer l'ecran, on pourra afficher x */
-    (void)x;
+    
     /* on ne doit jamais sortir de kernel_start */
     while (1) {
         /* cette fonction arrete le processeur */
