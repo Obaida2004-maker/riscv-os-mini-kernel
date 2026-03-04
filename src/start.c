@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <cpu.h>
+#include "trap.h"
 
 /* on peut s'entrainer a utiliser GDB avec ce code de base */
 /* par exemple afficher les valeurs de n et res avec la commande display */
@@ -20,10 +21,6 @@ void kernel_start()
 {
 
     
-    
-    
-
-
     init_uart();
     printf("> Test [printf UART] (1/1)\n");
     init_ecran();
@@ -31,6 +28,11 @@ void kernel_start()
     for (int i=0;i<90;i++) {printf("%d\n",i);}
     printf("Hello\n");
     printf("\f");
+    init_traitant(mon_traitant);
+    enable_timer();
+
+    enable_it();
+    
 
     
     /* quand on saura gerer l'ecran, on pourra afficher x */
