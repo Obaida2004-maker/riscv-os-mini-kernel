@@ -87,9 +87,9 @@ void trap_handler(uint64_t mcause, uint64_t mie, uint64_t mip)
         uint32_t s = (uint32_t)(ticks / IT_FREQ);
         uint32_t h = s / 3600;
         uint32_t m = (s % 3600) / 60;
-        uint32_t s = s % 60;
+        uint32_t sec = s % 60;
 
-        sprintf(buf, "[%02u:%02u:%02u]", h, m, s);
+        sprintf(buf, "[%02u:%02u:%02u]", h, m, sec);
         
         
         
