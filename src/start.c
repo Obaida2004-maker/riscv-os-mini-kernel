@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <cpu.h>
 #include "trap.h"
+#include "screen.h"
 
 /* on peut s'entrainer a utiliser GDB avec ce code de base */
 /* par exemple afficher les valeurs de n et res avec la commande display */

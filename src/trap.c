@@ -83,11 +83,16 @@ void trap_handler(uint64_t mcause, uint64_t mie, uint64_t mip)
         timer_arm_next();
 
         ticks++;
-
-        /* afficher secondes */
         char buf[16];
         uint32_t s = (uint32_t)(ticks / IT_FREQ);
-        sprintf(buf, "%us", s);
+        uint32_t h = s / 3600;
+        uint32_t m = (s % 3600) / 60;
+        uint32_t s = s % 60;
+
+        sprintf(buf, "[%02u:%02u:%02u]", h, m, s);
+        
+        
+        
         affiche_haut_droite(buf);
     }
 }
