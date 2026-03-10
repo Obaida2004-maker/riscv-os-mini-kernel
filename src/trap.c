@@ -6,33 +6,21 @@
 void ecrit_car(uint32_t lig, uint32_t col, char c);
 int sprintf(char *str, const char *format, ...);
 
+/* fréquence d'interruptions */
 #define IT_FREQ 20u
 
 static volatile uint64_t ticks = 0;
 
 static uint64_t timer_read(void)
 {
-    volatile uint32_t *lo = (volatile uint32_t *)(uintptr_t)CLINT_TIMER_LOW;
-    volatile uint32_t *hi = (volatile uint32_t *)(uintptr_t)CLINT_TIMER_HI;
-
-    uint32_t h1, l, h2;
-    do {
-        h1 = *hi;
-        l  = *lo;
-        h2 = *hi;
-    } while (h1 != h2);
-
-    return ((uint64_t)h1 << 32) | l;
+    volatile uint64_t *t = (volatile uint64_t *)(uintptr_t)CLINT_TIMER;
+    return *t;
 }
 
 static void timer_write_cmp(uint64_t val)
 {
-    volatile uint32_t *lo = (volatile uint32_t *)(uintptr_t)CLINT_TIMER_CMP_LO;
-    volatile uint32_t *hi = (volatile uint32_t *)(uintptr_t)CLINT_TIMER_CMP_HI;
-
-    *hi = 0xFFFFFFFFu;
-    *lo = (uint32_t)(val & 0xFFFFFFFFu);
-    *hi = (uint32_t)(val >> 32);
+    volatile uint64_t *cmp = (volatile uint64_t *)(uintptr_t)CLINT_TIMER_CMP;
+    *cmp = val;
 }
 
 static void timer_arm_next(void)
