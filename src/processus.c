@@ -12,11 +12,12 @@
 struct  processus tab[MAX_PROC];
 
 static uint64_t pid_suiv=0;
-static processus* actif;
+
+struct  processus* actif;
 
 void init_proc(){
 
-    memset(tab,0,sizeof(tab))
+    memset(tab,0,sizeof(tab));
 
     tab[0].pid=0;
     strcpy(tab[0].nom,"idle");
