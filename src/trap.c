@@ -8,7 +8,7 @@ void ecrit_car(uint32_t lig, uint32_t col, char c);
 int sprintf(char *str, const char *format, ...);
 
 /* fréquence d'interruptions */
-#define IT_FREQ 1u
+#define IT_FREQ 20u
 
 static volatile uint64_t ticks = 0;
 
@@ -67,10 +67,10 @@ void trap_handler(uint64_t mcause, uint64_t mie, uint64_t mip)
     (void)mie;
     (void)mip;
 
-    uint64_t is_it = mcause >> 63;
+    
     uint64_t cause = mcause & 0x7FFFFFFFFFFFFFFFULL;
 
-    if (is_it && cause == IRQ_M_TMR) {
+    if (cause == IRQ_M_TMR) {
         timer_arm_next();
         ticks++;
 
@@ -83,6 +83,6 @@ void trap_handler(uint64_t mcause, uint64_t mie, uint64_t mip)
         sprintf(buf, "[%02u:%02u:%02u]", h, m, sec);
         affiche_haut_droite(buf);
 
-        ordonnance();
+        
     }
 }
