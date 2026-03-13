@@ -5,7 +5,7 @@
 #include "font.h"
 #include "ctype.h"
 
-#define MAX_PROC 2
+#define MAX_PROC 10
 
 
 
@@ -57,7 +57,7 @@ int64_t cree_processus(void code(), char *nom){
 
 void ordonnance(void)
 {
-    uint64_t p = (actif->pid + 1) % 2;
+    uint64_t p = (actif->pid + 1) % pid_suiv;
 
     struct processus *ancien = actif;
     struct processus *nouveau = &tab[p];

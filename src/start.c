@@ -47,7 +47,8 @@ void kernel_start()
     printf("\f");
     init_traitant(mon_traitant);
     enable_timer();
-
+    init_proc();
+    cree_processus(proc1,"proc1");
     
     
     idle();
