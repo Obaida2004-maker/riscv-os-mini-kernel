@@ -8,7 +8,7 @@ void ecrit_car(uint32_t lig, uint32_t col, char c);
 int sprintf(char *str, const char *format, ...);
 
 /* fréquence d'interruptions */
-#define IT_FREQ 20u
+#define IT_FREQ 1u
 
 static volatile uint64_t ticks = 0;
 
