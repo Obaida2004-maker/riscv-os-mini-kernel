@@ -5,7 +5,7 @@
 #include "font.h"
 #include "ctype.h"
 
-#define MAX_PROC 10
+#define MAX_PROC 2
 
 
 
@@ -14,6 +14,15 @@ struct  processus tab[MAX_PROC];
 static uint64_t pid_suiv=0;
 
 struct  processus* actif;
+
+
+int64_t mon_pid(){
+    return actif->pid;
+}
+
+char *mon_nom(){
+    return actif->nom;
+}
 
 void init_proc(){
 
@@ -44,4 +53,14 @@ int64_t cree_processus(void code(), char *nom){
     pid_suiv++;
     return ret;
     
+}
+
+void ordonnance(){
+    uint64_t p=actif->pid%2;
+    ctx_sw(actif->registre,tab[p].registre);
+    actif->etat_proc=ACTIVABLE;
+    tab[p].etat_proc=ELU;
+    actif=&tab[p];
+
+
 }

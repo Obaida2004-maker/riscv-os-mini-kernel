@@ -3,6 +3,7 @@
 #include <cpu.h>
 #include "trap.h"
 #include "screen.h"
+#include "processus.h"
 
 /* on peut s'entrainer a utiliser GDB avec ce code de base */
 /* par exemple afficher les valeurs de n et res avec la commande display */
@@ -16,6 +17,21 @@ uint32_t fact(uint32_t n)
         res = fact(n - 1) * n;
     }
     return res;
+}
+
+void idle()
+{
+    for (;;) {
+        printf("[%s] pid = %i\n", mon_nom(), mon_pid());
+        ordonnance();
+    }
+}
+
+void proc1() {
+    for (;;) {
+        printf("[%s] pid = %i\n", mon_nom(), mon_pid());
+        ordonnance();
+    }
 }
 
 void kernel_start()
@@ -32,9 +48,9 @@ void kernel_start()
     init_traitant(mon_traitant);
     enable_timer();
 
-    enable_it();
     
-
+    
+    idle();
     
     /* quand on saura gerer l'ecran, on pourra afficher x */
     
