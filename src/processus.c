@@ -55,12 +55,16 @@ int64_t cree_processus(void code(), char *nom){
     
 }
 
-void ordonnance(){
-    uint64_t p=actif->pid%2;
-    ctx_sw(actif->registre,tab[p].registre);
-    actif->etat_proc=ACTIVABLE;
-    tab[p].etat_proc=ELU;
-    actif=&tab[p];
+void ordonnance(void)
+{
+    uint64_t p = (actif->pid + 1) % 2;
 
+    struct processus *ancien = actif;
+    struct processus *nouveau = &tab[p];
 
+    ancien->etat_proc = ACTIVABLE;
+    nouveau->etat_proc = ELU;
+    actif = nouveau;
+
+    ctx_sw(ancien->registre, nouveau->registre);
 }
