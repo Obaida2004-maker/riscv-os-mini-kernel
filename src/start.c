@@ -45,12 +45,12 @@ void kernel_start()
     for (int i=0;i<90;i++) {printf("%d\n",i);}
     printf("Hello\n");
     printf("\f");
-    
+    enable_timer();
     init_proc();
     cree_processus(proc1,"proc1");
     init_traitant(mon_traitant);
-    enable_timer();
-    enable_it();
+    
+   
     
     idle();
     
