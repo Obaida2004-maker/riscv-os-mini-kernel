@@ -2,6 +2,7 @@
 #include <string.h>
 #include "platform.h"
 #include "trap.h"
+#include "processus.h"
 
 void ecrit_car(uint32_t lig, uint32_t col, char c);
 int sprintf(char *str, const char *format, ...);
@@ -66,9 +67,10 @@ void trap_handler(uint64_t mcause, uint64_t mie, uint64_t mip)
     (void)mie;
     (void)mip;
 
+    uint64_t is_it = mcause >> 63;
     uint64_t cause = mcause & 0x7FFFFFFFFFFFFFFFULL;
 
-    if (cause == IRQ_M_TMR) {
+    if (is_it && cause == IRQ_M_TMR) {
         timer_arm_next();
         ticks++;
 
@@ -80,5 +82,7 @@ void trap_handler(uint64_t mcause, uint64_t mie, uint64_t mip)
         char buf[16];
         sprintf(buf, "[%02u:%02u:%02u]", h, m, sec);
         affiche_haut_droite(buf);
+
+        ordonnance();
     }
 }
