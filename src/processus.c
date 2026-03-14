@@ -108,45 +108,38 @@ void dors(uint64_t nbr_secs){
     ordonnance();
 }
 
-void ordonnance(void)
-{
-    struct processus *ancien = actif;
-
-    /* réveiller les processus dont l'heure est arrivée */
-    for (unsigned i = 0; i < pid_suiv; i++)
-    {
-        if (tab[i].etat_proc == ENDORMI &&
-            tab[i].temps_reveille <= nbr_secondes())
-        {
+void ordonnance() {
+    int ancien = actif->pid;
+    int nouv = -1;
+    affiche_etats();
+    for (int i = 0; i < pid_suiv; i++) {
+        if (tab[i].etat_proc == ENDORMI && nbr_secondes() >= tab[i].temps_reveille) {
             tab[i].etat_proc = ACTIVABLE;
         }
     }
 
-    /* si l'ancien etait ELU, il redevient ACTIVABLE */
-    if (ancien->etat_proc == ELU) {
-        ancien->etat_proc = ACTIVABLE;
-    }
-
-    /* chercher le prochain processus activable */
-    uint64_t p = actif->pid;
-    int trouve = 0;
-
-    for (unsigned i = 0; i < pid_suiv; i++) {
-        p = (p + 1) % pid_suiv;
-        if (tab[p].etat_proc == ACTIVABLE) {
-            trouve = 1;
+    for (int i = 1; i <= pid_suiv; i++) {
+        int pid = (ancien + i) % pid_suiv;
+        if (tab[pid].etat_proc == ACTIVABLE) {
+            nouv = pid;
             break;
         }
     }
 
-    /* si personne n'est activable, on prend idle */
-    if (!trouve) {
-        p = 0;
+    if (nouv == -1) {
+        nouv = 0;
     }
 
-    struct processus *nouveau = &tab[p];
-    nouveau->etat_proc = ELU;
-    actif = nouveau;
+    if (ancien == nouv) {
+        return;
+    }
 
-    ctx_sw(ancien->registre, nouveau->registre);
+    if (tab[ancien].etat_proc == ELU) {
+        tab[ancien].etat_proc = ACTIVABLE;
+    }
+
+    tab[nouv].etat_proc = ELU;
+    actif= &tab[nouv];
+
+    ctx_sw(tab[ancien].registre, tab[nouv].registre);
 }
