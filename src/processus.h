@@ -29,6 +29,8 @@ int64_t cree_processus(void code(), char *nom);
 void ordonnance(void);
 int64_t mon_pid(void);
 char *mon_nom(void);
+void idle();
+void proc1();
 void ctx_sw(uint64_t *ancien, uint64_t *nouveau);
 
 #endif

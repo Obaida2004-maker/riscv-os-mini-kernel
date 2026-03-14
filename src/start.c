@@ -19,20 +19,7 @@ uint32_t fact(uint32_t n)
     return res;
 }
 
-void idle()
-{
-    for (;;) {
-        printf("[%s] pid = %i\n", mon_nom(), mon_pid());
-        ordonnance();
-    }
-}
 
-void proc1() {
-    for (;;) {
-        printf("[%s] pid = %i\n", mon_nom(), mon_pid());
-        ordonnance();
-    }
-}
 
 void kernel_start()
 {

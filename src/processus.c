@@ -55,6 +55,25 @@ int64_t cree_processus(void code(), char *nom){
     
 }
 
+void idle()
+{
+    for (;;) {
+        printf("[%s] pid = %i\n", mon_nom(), mon_pid());
+        enable_it();
+        hlt();
+        disable_it();
+    }
+}
+
+void proc1() {
+    for (;;) {
+        printf("[%s] pid = %i\n", mon_nom(), mon_pid());
+        enable_it();
+        hlt();
+        disable_it();
+    }
+}
+
 void ordonnance(void)
 {
     uint64_t p = (actif->pid + 1) % pid_suiv;
