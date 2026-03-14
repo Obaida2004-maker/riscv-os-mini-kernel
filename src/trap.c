@@ -1,88 +1,67 @@
-#include <stdint.h>
-#include <string.h>
 #include "platform.h"
+#include "stdint.h"
+#include "screen.h"
+#include <string.h>
 #include "trap.h"
+#include <stdio.h>
 #include "processus.h"
 
-void ecrit_car(uint32_t lig, uint32_t col, char c);
-int sprintf(char *str, const char *format, ...);
-
-/* fréquence d'interruptions */
+#define NB_COL  (DISPLAY_WIDTH / 8)
 #define IT_FREQ 20u
-
-static volatile uint64_t ticks = 0;
-
-static uint64_t timer_read(void)
-{
-    volatile uint64_t *t = (volatile uint64_t *)(uintptr_t)CLINT_TIMER;
-    return *t;
-}
-
-static void timer_write_cmp(uint64_t val)
-{
-    volatile uint64_t *cmp = (volatile uint64_t *)(uintptr_t)CLINT_TIMER_CMP;
-    *cmp = val;
-}
-
-static void timer_arm_next(void)
-{
-    uint64_t delta = (uint64_t)(TIMER_FREQ / IT_FREQ);
-    timer_write_cmp(timer_read() + delta);
-}
-
-static void affiche_haut_droite(const char *s)
-{
-    uint32_t nb_col = DISPLAY_WIDTH / 8;
-    uint32_t len = (uint32_t)strlen(s);
-
-    if (len > nb_col) {
-        len = nb_col;
-    }
-
-    uint32_t start = nb_col - len;
-
-    for (uint32_t i = 0; i < len; i++) {
-        ecrit_car(0, start + i, s[i]);
-    }
-}
-
-void init_traitant(void (*traitant)(void))
-{
-    __asm__ volatile("csrw mtvec, %0" :: "r"(traitant));
-}
-
-void enable_timer(void)
-{
-    timer_arm_next();
-    __asm__ volatile("csrs mie, %0" :: "r"(1UL << IRQ_M_TMR));
-}
-
-uint32_t nbr_secondes(void)
-{
-    return (uint32_t)(ticks / IT_FREQ);
-}
-
-void trap_handler(uint64_t mcause, uint64_t mie, uint64_t mip)
-{
-    (void)mie;
-    (void)mip;
-
+static volatile uint64_t ticks=0;
+void affiche_haut_droite(char*s){
+    uint32_t l=(uint32_t)strlen(s);
+    if (l>NB_COL) l=NB_COL;
+    uint32_t debut=NB_COL-l;
     
-    uint64_t cause = mcause & 0x7FFFFFFFFFFFFFFFULL;
+    for (uint32_t i = 0; i < l; i++)
+    {
+        ecrit_car(0,debut+i,s[i]);
+    }
+}
 
-    if (cause == IRQ_M_TMR) {
-        timer_arm_next();
+void trap_handler(uint64_t mcause ,uint64_t mie, uint64_t mip){
+    
+   (void)mie;
+    (void)mip;
+    uint64_t cause= (mcause&0x7FFFFFFFFFFFFFFFULL);
+    if ( cause==7)
+    {
+        uint64_t *c_t_cmp = (uint64_t*)CLINT_TIMER_CMP;
+        uint64_t *c_t = (uint64_t*)CLINT_TIMER;
+        uint64_t delta = TIMER_FREQ / IT_FREQ;
+        *c_t_cmp = *c_t + delta;
         ticks++;
 
-        uint32_t s = nbr_secondes();
-        uint32_t h = s / 3600;
-        uint32_t m = (s % 3600) / 60;
-        uint32_t sec = s % 60;
-
-        char buf[16];
-        sprintf(buf, "[%02u:%02u:%02u]", h, m, sec);
-        affiche_haut_droite(buf);
-
+        char buffer[32];
+        uint64_t s=(uint64_t)(ticks/IT_FREQ)%60;
+        uint64_t m = (ticks / IT_FREQ / 60) % 60;
+        uint64_t h = (ticks / IT_FREQ / 3600);
+        sprintf(buffer,"%02lu:%02lu:%02lu",h,m,s);
+        affiche_haut_droite(buffer);
+        // printf("tick = %u\n", nbr_secondes());
         ordonnance();
-    }
+    }    
+}
+void init_traitant(void traitant(void)){
+    __asm__("csrw mtvec,%0"::"r"(traitant));
+}
+void enable_timer(){
+     uint64_t *c_t_cmp=(uint64_t*)CLINT_TIMER_CMP;
+    uint64_t *c_t =(uint64_t*)  CLINT_TIMER;
+    uint64_t delta = TIMER_FREQ / IT_FREQ;
+
+    if (*c_t_cmp <= *c_t)
+        *c_t_cmp = *c_t + delta;
+    else
+        *c_t_cmp += delta;   
+    uint64_t x;
+    __asm__("csrr %0,mie": "=r"(x));
+    x|=1ULL<<7;
+    __asm__("csrw mie,%0"::"r"(x));
+
+ 
+}
+uint32_t nbr_secondes(){
+    return (uint32_t)(ticks / IT_FREQ);
 }
