@@ -111,12 +111,13 @@ void dors(uint64_t nbr_secs){
 void ordonnance() {
     int ancien = actif->pid;
     int nouv = -1;
-    affiche_etats();
+    
     for (int i = 0; i < pid_suiv; i++) {
         if (tab[i].etat_proc == ENDORMI && nbr_secondes() >= tab[i].temps_reveille) {
             tab[i].etat_proc = ACTIVABLE;
         }
     }
+    
 
     for (int i = 1; i <= pid_suiv; i++) {
         int pid = (ancien + i) % pid_suiv;
