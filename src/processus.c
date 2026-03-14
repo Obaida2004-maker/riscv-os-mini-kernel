@@ -4,6 +4,7 @@
 #include <string.h>
 #include "font.h"
 #include "ctype.h"
+#include "cpu.h"
 
 #define MAX_PROC 10
 
