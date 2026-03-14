@@ -75,6 +75,24 @@ void proc1() {
     }
 }
 
+void proc2() {
+    for (;;) {
+        printf("[%s] pid = %i\n", mon_nom(), mon_pid());
+        enable_it();
+        hlt();
+        disable_it();
+    }
+}
+
+void proc3() {
+    for (;;) {
+        printf("[%s] pid = %i\n", mon_nom(), mon_pid());
+        enable_it();
+        hlt();
+        disable_it();
+    }
+}
+
 void ordonnance(void)
 {
     uint64_t p = (actif->pid + 1) % pid_suiv;

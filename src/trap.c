@@ -83,6 +83,6 @@ void trap_handler(uint64_t mcause, uint64_t mie, uint64_t mip)
         sprintf(buf, "[%02u:%02u:%02u]", h, m, sec);
         affiche_haut_droite(buf);
 
-        
+        ordonnance();
     }
 }

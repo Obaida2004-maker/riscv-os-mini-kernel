@@ -35,6 +35,8 @@ void kernel_start()
     enable_timer();
     init_proc();
     cree_processus(proc1,"proc1");
+    cree_processus(proc2,"proc2");
+    cree_processus(proc3,"proc3");
     init_traitant(mon_traitant);
     
    
