@@ -108,12 +108,13 @@ void dors(uint64_t nbr_secs){
     ordonnance();
 }
 
+
 void ordonnance(void)
 {
     struct processus *ancien = actif;
 
     /* réveiller les processus dont l'heure est arrivée */
-    for (unsigned i = 0; i < pid_suiv; i++)
+    for (unsigned i = 1; i < pid_suiv; i++)
     {
         if (tab[i].etat_proc == ENDORMI &&
             tab[i].temps_reveille <= nbr_secondes())
@@ -127,24 +128,35 @@ void ordonnance(void)
         ancien->etat_proc = ACTIVABLE;
     }
 
-    /* chercher le prochain processus activable */
+    /* chercher d'abord un processus utilisateur activable (pid >= 1) */
     uint64_t p = actif->pid;
     int trouve = 0;
 
-    for (unsigned i = 0; i < pid_suiv; i++) {
-        p = (p + 1) % pid_suiv;
+    for (unsigned i = 1; i < pid_suiv; i++) {
+        p++;
+        if (p >= pid_suiv) {
+            p = 1;   /* on boucle seulement sur les processus 1..pid_suiv-1 */
+        }
+
         if (tab[p].etat_proc == ACTIVABLE) {
             trouve = 1;
             break;
         }
     }
 
-    /* si personne n'est activable, on prend idle */
+    /* si aucun processus utilisateur n'est activable, on prend idle */
     if (!trouve) {
         p = 0;
     }
 
     struct processus *nouveau = &tab[p];
+
+    if (nouveau == ancien) {
+        nouveau->etat_proc = ELU;
+        actif = nouveau;
+        return;
+    }
+
     nouveau->etat_proc = ELU;
     actif = nouveau;
 
