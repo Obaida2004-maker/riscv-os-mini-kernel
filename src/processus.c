@@ -122,19 +122,29 @@ void ordonnance(void)
         }
     }
 
-    /* chercher le prochain processus activable */
-    uint64_t p = actif->pid;
-    do {
-        p = (p + 1) % pid_suiv;
-    } while (tab[p].etat_proc != ACTIVABLE);
-
-    struct processus *nouveau = &tab[p];
-
-    /* l'ancien redevient activable seulement s'il etait elu */
+    /* si l'ancien etait ELU, il redevient ACTIVABLE */
     if (ancien->etat_proc == ELU) {
         ancien->etat_proc = ACTIVABLE;
     }
 
+    /* chercher le prochain processus activable */
+    uint64_t p = actif->pid;
+    int trouve = 0;
+
+    for (unsigned i = 0; i < pid_suiv; i++) {
+        p = (p + 1) % pid_suiv;
+        if (tab[p].etat_proc == ACTIVABLE) {
+            trouve = 1;
+            break;
+        }
+    }
+
+    /* si personne n'est activable, on prend idle */
+    if (!trouve) {
+        p = 0;
+    }
+
+    struct processus *nouveau = &tab[p];
     nouveau->etat_proc = ELU;
     actif = nouveau;
 
