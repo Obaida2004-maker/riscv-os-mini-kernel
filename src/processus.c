@@ -5,6 +5,7 @@
 #include "font.h"
 #include "ctype.h"
 #include "cpu.h"
+#include "trap.h"
 
 #define MAX_PROC 10
 
@@ -59,48 +60,81 @@ int64_t cree_processus(void code(), char *nom){
 void idle()
 {
     for (;;) {
-        printf("[%s] pid = %i\n", mon_nom(), mon_pid());
         enable_it();
         hlt();
         disable_it();
     }
 }
 
-void proc1() {
+void proc1()
+{
     for (;;) {
-        printf("[%s] pid = %i\n", mon_nom(), mon_pid());
-        enable_it();
-        hlt();
-        disable_it();
+        printf("[temps = %u] processus %s pid = %i\n",
+               nbr_secondes(),
+               mon_nom(),
+               mon_pid());
+        dors(2);
     }
 }
 
-void proc2() {
+void proc2()
+{
     for (;;) {
-        printf("[%s] pid = %i\n", mon_nom(), mon_pid());
-        enable_it();
-        hlt();
-        disable_it();
+        printf("[temps = %u] processus %s pid = %i\n",
+               nbr_secondes(),
+               mon_nom(),
+               mon_pid());
+        dors(3);
     }
 }
 
-void proc3() {
+void proc3()
+{
     for (;;) {
-        printf("[%s] pid = %i\n", mon_nom(), mon_pid());
-        enable_it();
-        hlt();
-        disable_it();
+        printf("[temps = %u] processus %s pid = %i\n",
+               nbr_secondes(),
+               mon_nom(),
+               mon_pid());
+        dors(5);
     }
+}
+
+void dors(uint64_t nbr_secs){
+    if (actif->pid == 0) {
+        return;
+    }
+    actif->etat_proc=ENDORMI;
+    actif->temps_reveille=nbr_secs+nbr_secondes();
+    ordonnance();
 }
 
 void ordonnance(void)
 {
-    uint64_t p = (actif->pid + 1) % pid_suiv;
-
     struct processus *ancien = actif;
+
+    /* réveiller les processus dont l'heure est arrivée */
+    for (unsigned i = 0; i < pid_suiv; i++)
+    {
+        if (tab[i].etat_proc == ENDORMI &&
+            tab[i].temps_reveille <= nbr_secondes())
+        {
+            tab[i].etat_proc = ACTIVABLE;
+        }
+    }
+
+    /* chercher le prochain processus activable */
+    uint64_t p = actif->pid;
+    do {
+        p = (p + 1) % pid_suiv;
+    } while (tab[p].etat_proc != ACTIVABLE);
+
     struct processus *nouveau = &tab[p];
 
-    ancien->etat_proc = ACTIVABLE;
+    /* l'ancien redevient activable seulement s'il etait elu */
+    if (ancien->etat_proc == ELU) {
+        ancien->etat_proc = ACTIVABLE;
+    }
+
     nouveau->etat_proc = ELU;
     actif = nouveau;
 

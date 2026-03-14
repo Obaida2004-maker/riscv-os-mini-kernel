@@ -29,15 +29,16 @@ void kernel_start()
     printf("> Test [printf UART] (1/1)\n");
     init_ecran();
     printf("Truc\nSalut\n1\t2\t3\nAB\bC\nBEEF\rRABBIT");
-    for (int i=0;i<90;i++) {printf("%d\n",i);}
+   // for (int i=0;i<90;i++) {printf("%d\n",i);}
     printf("Hello\n");
     printf("\f");
+    init_traitant(mon_traitant);
     enable_timer();
     init_proc();
     cree_processus(proc1,"proc1");
     cree_processus(proc2,"proc2");
     cree_processus(proc3,"proc3");
-    init_traitant(mon_traitant);
+   
     
    
     

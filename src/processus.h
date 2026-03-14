@@ -10,7 +10,8 @@
 
 typedef enum {
     ELU = 0,
-    ACTIVABLE
+    ACTIVABLE,
+    ENDORMI
 } etat;
 
 struct processus
@@ -20,6 +21,7 @@ struct processus
     etat etat_proc;
     uint64_t registre[NB_REGISTRES];
     uint64_t pile[TAILLE_PILE];
+    uint64_t temps_reveille;
 };
 
 
@@ -33,6 +35,7 @@ void idle();
 void proc1();
 void proc2();
 void proc3();
+void dors(uint64_t nbr_secs);
 void ctx_sw(uint64_t *ancien, uint64_t *nouveau);
 
 #endif
