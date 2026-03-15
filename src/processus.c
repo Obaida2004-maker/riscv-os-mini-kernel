@@ -43,26 +43,42 @@ void proc_launcher(void proc()){
     fin_processus();
 }
 
-int64_t cree_processus(void code(), char *nom){
-    if (pid_suiv >= MAX_PROC)
-    {
-        return -1;
+int64_t cree_processus(void code(), char *nom)
+{
+    int64_t indice = -1;
+
+    /* 1) chercher une case MORT a reutiliser */
+    for (int64_t i = 1; i < pid_suiv; i++) {
+        if (tab[i].etat_proc == MORT) {
+            indice = i;
+            break;
+        }
     }
-    int64_t ret=pid_suiv;
-    tab[pid_suiv].pid = pid_suiv;
-    strcpy(tab[pid_suiv].nom, nom);
-    tab[pid_suiv].etat_proc = ACTIVABLE;
-    memset(tab[pid_suiv].registre, 0, sizeof(tab[pid_suiv].registre));
-    tab[pid_suiv].registre[0] =(uint64_t)proc_launcher;
 
-    tab[pid_suiv].registre[1] = (uint64_t)&tab[pid_suiv].pile[TAILLE_PILE];
+    /* 2) sinon prendre une nouvelle case si possible */
+    if (indice == -1) {
+        if (pid_suiv >= MAX_PROC) {
+            return -1;
+        }
+        indice = pid_suiv;
+        pid_suiv++;
+    }
 
-     /* a0 : argument de proc_launcher = proc */
-    tab[pid_suiv].registre[18] = (uint64_t)code;
+    tab[indice].pid = indice;
+    strcpy(tab[indice].nom, nom);
+    tab[indice].etat_proc = ACTIVABLE;
+    memset(tab[indice].registre, 0, sizeof(tab[indice].registre));
 
-    pid_suiv++;
-    return ret;
-    
+    /* ra : on commence dans proc_launcher */
+    tab[indice].registre[0] = (uint64_t)proc_launcher;
+
+    /* sp : sommet de pile */
+    tab[indice].registre[1] = (uint64_t)&tab[indice].pile[TAILLE_PILE];
+
+    /* a0 : argument de proc_launcher = code */
+    tab[indice].registre[18] = (uint64_t)code;
+
+    return indice;
 }
 
 void idle()
