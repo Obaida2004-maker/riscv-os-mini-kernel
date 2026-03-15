@@ -45,6 +45,6 @@ ctx_sw :
     csrw mepc,t0
     ld t0,17*8(a1)
     csrw mstatus,t0
-    ld a0,18*8(a0)
+    ld a0,18*8(a1)
     
 ret 
