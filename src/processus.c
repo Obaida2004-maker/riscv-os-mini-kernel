@@ -38,6 +38,10 @@ void init_proc(){
     pid_suiv=1;
 
 }
+void proc_launcher(void proc()){
+    proc();
+    fin_processus();
+}
 
 int64_t cree_processus(void code(), char *nom){
     if (pid_suiv >= MAX_PROC)
@@ -49,8 +53,12 @@ int64_t cree_processus(void code(), char *nom){
     strcpy(tab[pid_suiv].nom, nom);
     tab[pid_suiv].etat_proc = ACTIVABLE;
     memset(tab[pid_suiv].registre, 0, sizeof(tab[pid_suiv].registre));
-    tab[pid_suiv].registre[0] = (uint64_t)code;
+    tab[pid_suiv].registre[0] =(uint64_t)proc_launcher;
+
     tab[pid_suiv].registre[1] = (uint64_t)&tab[pid_suiv].pile[TAILLE_PILE];
+
+     /* a0 : argument de proc_launcher = proc */
+    tab[pid_suiv].registre[18] = (uint64_t)code;
 
     pid_suiv++;
     return ret;
@@ -105,6 +113,11 @@ void dors(uint64_t nbr_secs){
     }
     actif->etat_proc=ENDORMI;
     actif->temps_reveille=nbr_secs+nbr_secondes();
+    ordonnance();
+}
+
+void fin_processus(){
+    actif->etat_proc=MORT;
     ordonnance();
 }
 

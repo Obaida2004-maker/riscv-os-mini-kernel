@@ -5,13 +5,14 @@
 
 #define TAILLE_CHAINE 20
 #define TAILLE_PILE 4096
-#define NB_REGISTRES 18
+#define NB_REGISTRES 19
 
 
 typedef enum {
     ELU = 0,
     ACTIVABLE,
-    ENDORMI
+    ENDORMI,
+    MORT
 } etat;
 
 struct processus
@@ -36,6 +37,8 @@ void proc1();
 void proc2();
 void proc3();
 void dors(uint64_t nbr_secs);
+void fin_processus();
+void proc_launcher(void proc());
 void ctx_sw(uint64_t *ancien, uint64_t *nouveau);
 
 #endif
