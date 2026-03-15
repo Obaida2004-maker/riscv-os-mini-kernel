@@ -156,19 +156,20 @@ void ordonnance(void)
         ancien->etat_proc = ACTIVABLE;
     }
 
-    /* chercher le prochain processus activable */
+    /* chercher le prochain processus activable en tourniquet */
     uint64_t p = actif->pid;
     int trouve = 0;
 
     for (unsigned i = 0; i < pid_suiv; i++) {
         p = (p + 1) % pid_suiv;
+
         if (tab[p].etat_proc == ACTIVABLE) {
             trouve = 1;
             break;
         }
     }
 
-    /* si personne n'est activable, on prend idle */
+    /* sécurité : si aucun trouvé, on reste sur idle */
     if (!trouve) {
         p = 0;
     }
@@ -177,5 +178,7 @@ void ordonnance(void)
     nouveau->etat_proc = ELU;
     actif = nouveau;
 
-    ctx_sw(ancien->registre, nouveau->registre);
+    if (nouveau != ancien) {
+        ctx_sw(ancien->registre, nouveau->registre);
+    }
 }
