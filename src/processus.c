@@ -13,7 +13,7 @@
 
 struct  processus tab[MAX_PROC];
 
-static uint64_t pid_suiv;
+static uint64_t pid_suiv=0;
 
 struct  processus* actif;
 
@@ -100,6 +100,9 @@ void proc3()
 }
 
 void dors(uint64_t nbr_secs){
+    if (actif->pid == 0) {
+        return;
+    }
     actif->etat_proc=ENDORMI;
     actif->temps_reveille=nbr_secs+nbr_secondes();
     ordonnance();

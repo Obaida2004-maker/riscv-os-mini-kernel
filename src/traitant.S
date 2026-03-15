@@ -22,6 +22,7 @@ mon_traitant:
     sd a5, 12*8(sp)
     sd a6, 13*8(sp)
     sd a7, 14*8(sp)
+    sd ra , 15*8(sp)
 
     # passer mcause,mie,mip a trap_handler(mcause,mie,mip)
     csrr a0, mcause
@@ -46,6 +47,7 @@ mon_traitant:
     ld a5, 12*8(sp)
     ld a6, 13*8(sp)
     ld a7, 14*8(sp)
+    ld ra , 15*8(sp)
 
     addi sp, sp, 16*8
     mret
